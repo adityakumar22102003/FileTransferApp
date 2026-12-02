@@ -9,6 +9,7 @@ target/
 .classpath
 .factorypath
 .project
+.dockerignore
 .settings
 .springBeans
 .sts4-cache
