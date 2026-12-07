@@ -76,25 +76,24 @@ jobs:
 
             cd /home/ubuntu/FileTransferApp
 
-            echo "Fetching code from GitHub..."
+            echo "Fetching latest code..."
             git fetch origin main
-
-            echo "Checking out tested commit..."
             git checkout --detach "$DEPLOY_SHA"
 
-            echo "Step 1: Building new Docker image..."
+            echo "Building new Docker image..."
             docker compose build
 
-            echo "Step 2: Build successful!"
-            echo "Old container remains running during build."
+            echo "Build completed successfully."
 
-            echo "Step 3: Deploying new container..."
-            docker compose up -d --no-build --force-recreate --remove-orphans
+            echo "Stopping previous application container..."
+            if docker ps --format '{{.Names}}' | grep -Fxq 'testdemo-container'; then
+              docker stop testdemo-container
+            fi
 
-            echo "Step 4: Checking container status..."
+            echo "Deploying new version..."
+            docker compose up -d --no-build --force-recreate
+
+            echo "Checking containers..."
             docker compose ps
 
-            echo "Step 5: Removing unused Docker images..."
-            docker image prune -f
-
-            echo "Deployment commands completed!"
+            echo "Deployment completed!"
