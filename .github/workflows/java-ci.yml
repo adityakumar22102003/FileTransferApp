@@ -73,7 +73,7 @@ jobs:
           script: |
             set -eu
 
-            cd /home/ubuntu/learn-CI-CD
+            cd /home/ubuntu/FileTransferApp
 
             echo "Fetching code from GitHub..."
             git fetch origin main
