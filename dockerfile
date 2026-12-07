@@ -1,26 +1,35 @@
 
-# Stage 1: Build the application
+# Stage 1: Build application
 FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
-# Set working directory
 WORKDIR /app
 
 # Copy Maven configuration
-COPY . .
+COPY pom.xml .
 
-# Build executable JAR
-RUN mvn clean package -DskipTests
+# Download dependencies
+RUN mvn dependency:go-offline -B
 
-# Stage 2: Run the application
+# Copy source code
+COPY src ./src
+
+# Build application
+RUN mvn clean package -B -DskipTests
+
+# Stage 2: Run application
 FROM eclipse-temurin:21-jre
 
-# Set working directory
 WORKDIR /app
 
-# Copy JAR from builder stage
-COPY --from=builder /app/target/*.jar app.jar
+# Create non-root user
+RUN useradd --system --uid 10001 appuser
 
-# Application port
+# Copy executable JAR
+COPY --from=builder /app/target/app.jar /app/app.jar
+
+# Run as non-root user
+USER appuser
+
 EXPOSE 8080
-# Start application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
