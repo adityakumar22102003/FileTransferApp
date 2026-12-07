@@ -1,5 +1,5 @@
 
-name: Java CI - JaCoCo Quality Gate
+name: Java CI - JaCoCo Quality Gate and EC2 Deployment
 
 on:
   push:
@@ -10,9 +10,18 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build and Test Java Application
+    name: Build, Test and JaCoCo Quality Gate
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +36,7 @@ jobs:
           cache: maven
 
       - name: Execute Maven Build and Tests
-        run: mvn clean verify
+        run: mvn --batch-mode clean verify
 
       - name: Upload JaCoCo Coverage Report
         if: always()
@@ -37,3 +46,43 @@ jobs:
           path: target/site/jacoco/
           if-no-files-found: ignore
           retention-days: 7
+
+  deploy:
+    name: Deploy Spring Boot App to AWS EC2
+    needs: build
+
+    if: github.event_name != 'pull_request' &&
+        github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /home/ubuntu/learn-CI-CD
+
+            echo "Fetching latest code..."
+            git fetch origin main
+
+            echo "Updating working directory..."
+            git reset --hard origin/main
+
+            echo "Building Docker image and deploying..."
+            docker compose up -d --build --force-recreate --remove-orphans
+
+            echo "Cleaning unused Docker images..."
+            docker image prune -f
+
+            echo "Deployment completed!"
+
+            echo "Running containers:"
+            docker ps

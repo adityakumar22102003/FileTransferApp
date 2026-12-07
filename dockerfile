@@ -6,13 +6,7 @@ FROM maven:3.9.9-eclipse-temurin-21 AS builder
 WORKDIR /app
 
 # Copy Maven configuration
-COPY pom.xml .
-
-# Download dependencies
-RUN mvn dependency:go-offline
-
-# Copy application source code
-COPY src ./src
+COPY . .
 
 # Build executable JAR
 RUN mvn clean package -DskipTests
