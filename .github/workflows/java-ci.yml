@@ -70,34 +70,33 @@ jobs:
           port: 22
           envs: DEPLOY_SHA
           command_timeout: 20m
-          
-script: |
-  set -eu
+  script: |
+    set -eu
 
-  cd /home/ubuntu/FileTransferApp
+    cd /home/ubuntu/FileTransferApp
 
-  echo "Fetching code from GitHub..."
-  git fetch origin main
+    echo "Fetching code from GitHub..."
+    git fetch origin main
 
-  echo "Checking out tested commit..."
-  git checkout --detach "$DEPLOY_SHA"
+    echo "Checking out tested commit..."
+    git checkout --detach "$DEPLOY_SHA"
 
-  echo "Step 1: Building new Docker image..."
-  docker compose build
+    echo "Step 1: Building new Docker image..."
+    docker compose build
 
-  echo "Step 2: Build successful!"
-  echo "Old container is still running on port 8080."
+    echo "Step 2: Build successful!"
+    echo "Old container is still running on port 8080."
 
-  echo "Step 3: Stopping old container..."
-  docker compose stop
+    echo "Step 3: Stopping old container..."
+    docker compose stop
 
-  echo "Step 4: Starting new container..."
-  docker compose up -d --no-build --force-recreate --remove-orphans
+    echo "Step 4: Starting new container..."
+    docker compose up -d --no-build --force-recreate --remove-orphans
 
-  echo "Step 5: Checking container status..."
-  docker compose ps
+    echo "Step 5: Checking container status..."
+    docker compose ps
 
-  echo "Step 6: Removing unused Docker images..."
-  docker image prune -f
+    echo "Step 6: Removing unused Docker images..."
+    docker image prune -f
 
-  echo "Deployment completed!"
+    echo "Deployment completed!"
