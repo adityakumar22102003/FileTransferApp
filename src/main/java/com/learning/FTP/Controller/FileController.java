@@ -139,4 +139,5 @@ public class FileController {
 
     public record UploadedFile(String name, long size, Instant lastModified, boolean previewableImage) {
     }
+
 }
